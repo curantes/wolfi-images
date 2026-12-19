@@ -84,19 +84,14 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          git config user.name "wolfi-images-bot"
-          git config user.email "wolfi-images-bot@users.noreply.github.com"
-          git switch -C "$BRANCH"
           git add generated/
-          git commit -q -F - <<'EOF'
+          scripts/commit-signed.sh "$BRANCH" <<'EOF'
           chore(locks): refresh apko locks
 
           Re-resolve the apko locks against the current Wolfi index. See the
           PR description for the package changes.
           EOF
-          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
           PR="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
           if [ -z "$PR" ]; then
             gh label create locks --color 0E8A16 --description "Automated apko lock refresh" --force
