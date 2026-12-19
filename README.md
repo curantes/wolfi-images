@@ -118,7 +118,7 @@ Adding an image: write `images/<name>/image.yaml` and `tests/<name>/test.sh`, th
 
 ## Setup
 
-The bot workflows need a GitHub App with contents and pull-requests write access, installed on this repository: `vars.BOT_APP_ID` and `secrets.BOT_APP_PRIVATE_KEY`. Pull requests created with `GITHUB_TOKEN` would not run the required checks.
+The bot workflows need a GitHub App with contents and pull-requests write access, installed on this repository: `vars.BOT_APP_ID` and `secrets.BOT_APP_PRIVATE_KEY`. Pull requests created with `GITHUB_TOKEN` would not run the required checks. The bots commit through the GitHub API ([`scripts/commit-signed.sh`](scripts/commit-signed.sh)), because GitHub signs those commits.
 
 ## Trademarks
 

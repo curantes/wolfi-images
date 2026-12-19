@@ -93,7 +93,6 @@ jobs:
       - name: Open or Update PR
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          TOKEN: ${{ steps.app.outputs.token }}
         run: |
           if git diff --quiet -- generated/ && [ -z "$(git ls-files --others --exclude-standard generated/)" ]; then
             echo "Streams are current."
@@ -106,17 +105,13 @@ jobs:
             cat generate.log
             echo '```'
           } > body.md
-          git config user.name "wolfi-images-bot"
-          git config user.email "wolfi-images-bot@users.noreply.github.com"
-          git switch -C "$BRANCH"
           git add generated/
-          git commit -q -F - <<'EOF'
+          scripts/commit-signed.sh "$BRANCH" <<'EOF'
           feat(streams): update streams from endoflife.date
 
           Add newly supported streams, mark streams in their post-EOL grace
           period as deprecated and freeze those past it.
           EOF
-          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
           PR="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
           if [ -z "$PR" ]; then
             gh label create streams --color 1D76DB --description "Stream added, deprecated or frozen" --force
