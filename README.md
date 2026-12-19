@@ -103,6 +103,8 @@ cosign verify-attestation --type spdxjson "$IMAGE" \
 
 ## Development
 
+The tools come from [`flake.nix`](flake.nix): run `nix develop`, or with nix-direnv `direnv allow` and then `nix-direnv-reload` if your direnv doesn't load it by itself. `nix flake check` runs the linters.
+
 ```bash
 python3 scripts/generate.py           # regenerate the catalog and apko configs
 scripts/lock.sh                       # lock every config (needs apko)

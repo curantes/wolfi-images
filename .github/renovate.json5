@@ -15,6 +15,10 @@
     "schedule": ["at any time"]
   },
   "osvVulnerabilityAlerts": true,
+  // The nixpkgs pin in flake.lock (off by default in Renovate)
+  "nix": {
+    "enabled": true
+  },
   "minimumReleaseAge": "3 days",
   "customManagers": [
     {
@@ -32,6 +36,14 @@
       "matchManagers": ["github-actions", "custom.regex"],
       "groupName": "pipeline dependencies",
       "schedule": ["before 4am on monday"]
+    },
+    {
+      // nixpkgs-unstable moves several times a day; once a week is plenty
+      // for the dev shell. Its commits have no release timestamp, so a
+      // minimum age would keep them pending.
+      "matchManagers": ["nix"],
+      "schedule": ["before 4am on monday"],
+      "minimumReleaseAge": null
     },
     {
       "matchUpdateTypes": ["digest", "pin", "pinDigest", "patch"],

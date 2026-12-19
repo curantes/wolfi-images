@@ -2,3 +2,8 @@ __pycache__/
 *.tar
 out/
 DESIGN.md
+
+# direnv / nix
+.direnv/
+result
+result-*
