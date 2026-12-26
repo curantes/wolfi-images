@@ -15,6 +15,7 @@
       # What the checks run, in the dev shell too.
       linters = pkgs: [
         pkgs.actionlint
+        pkgs.renovate
         pkgs.shellcheck
       ];
     in
@@ -47,6 +48,8 @@
           # reusable workflows only where it finds a .git.
           mkdir .git
           actionlint
+          # Doesn't check that the presets in `extends` exist: no network.
+          HOME=$TMPDIR renovate-config-validator --strict --no-global .github/renovate.json5
           find policy scripts tests -type f -name '*.sh' -exec shellcheck -s bash -x -P SCRIPTDIR {} +
           PYTHONPYCACHEPREFIX=$TMPDIR python3 -m py_compile scripts/*.py
           touch $out
