@@ -4,22 +4,16 @@
   // regctl). Wolfi packages are pinned in generated/*.lock.json and refreshed
   // by .github/workflows/refresh-locks.yml.
   "extends": [
-    "config:best-practices",
-    ":semanticCommits",
+    // What all my repositories share
+    "github>curantes/.github:renovate-config",
+    // `# renovate:` comments above version env vars in workflows
     "customManagers:githubActionsVersions"
   ],
-  "labels": ["dependencies"],
-  "reviewers": ["curantes"],
-  "vulnerabilityAlerts": {
-    "labels": ["dependencies", "security"],
-    "schedule": ["at any time"]
+  // The nixpkgs pin in flake.lock, for the dev shell and the flake check.
+  // The digest rule below doesn't match lock file maintenance.
+  "lockFileMaintenance": {
+    "automerge": true
   },
-  "osvVulnerabilityAlerts": true,
-  // The nixpkgs pin in flake.lock (off by default in Renovate)
-  "nix": {
-    "enabled": true
-  },
-  "minimumReleaseAge": "3 days",
   "customManagers": [
     {
       // apko container image pinned by digest in workflow env (APKO_IMAGE)
@@ -33,22 +27,24 @@
   ],
   "packageRules": [
     {
+      // All Monday, like the preset's lock file maintenance
       "matchManagers": ["github-actions", "custom.regex"],
       "groupName": "pipeline dependencies",
-      "schedule": ["before 4am on monday"]
-    },
-    {
-      // nixpkgs-unstable moves several times a day; once a week is plenty
-      // for the dev shell. Its commits have no release timestamp, so a
-      // minimum age would keep them pending.
-      "matchManagers": ["nix"],
-      "schedule": ["before 4am on monday"],
-      "minimumReleaseAge": null
+      "schedule": ["* * * * 1"]
     },
     {
       "matchUpdateTypes": ["digest", "pin", "pinDigest", "patch"],
       "automerge": true,
       "platformAutomerge": true
+    },
+    {
+      // apko builds the published images, and its registry gives no release
+      // timestamps, so a new digest can't be held back for a few days: a
+      // human merges it. Its own PR, so the other updates don't wait for it.
+      // After the rules above: later rules win.
+      "matchPackageNames": ["cgr.dev/chainguard/apko"],
+      "groupName": "apko",
+      "automerge": false
     }
   ]
 }
