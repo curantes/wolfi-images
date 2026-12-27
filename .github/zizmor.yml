@@ -1,0 +1,7 @@
+rules:
+  # Wants `uses: $/...` instead of `./...`. actionlint 1.7.12 rejects that
+  # syntax. Before turning this on, also check that a `$/` call keeps the
+  # signing identity of build-image.yml (`...@refs/heads/main`), which
+  # consumers verify: GitHub doesn't document it.
+  self-repository:
+    disable: true

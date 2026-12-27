@@ -17,6 +17,7 @@
         pkgs.actionlint
         pkgs.renovate
         pkgs.shellcheck
+        pkgs.zizmor
       ];
     in
     {
@@ -34,7 +35,6 @@
             pkgs.regctl
             pkgs.syft
             (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))
-            pkgs.zizmor # not a check yet: it has findings to fix first
           ];
         };
       });
@@ -48,6 +48,8 @@
           # reusable workflows only where it finds a .git.
           mkdir .git
           actionlint
+          # Leaves out the audits that ask GitHub: no network.
+          zizmor --offline --no-progress --strict-collection .github/workflows .github/actions
           # Doesn't check that the presets in `extends` exist: no network.
           HOME=$TMPDIR renovate-config-validator --strict --no-global .github/renovate.json5
           find policy scripts tests -type f -name '*.sh' -exec shellcheck -s bash -x -P SCRIPTDIR {} +

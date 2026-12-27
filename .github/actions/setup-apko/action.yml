@@ -17,7 +17,8 @@ runs:
       shell: bash
       env:
         IMAGE: ${{ inputs.image }}
-      run: |
+      # Writes only a fixed directory under RUNNER_TEMP to GITHUB_PATH.
+      run: | # zizmor: ignore[github-env]
         if [[ "$IMAGE" != *@sha256:* ]]; then
           echo "apko image must be pinned by digest (got: $IMAGE)"
           exit 1
