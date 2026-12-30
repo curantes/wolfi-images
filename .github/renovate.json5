@@ -10,7 +10,8 @@
     "customManagers:githubActionsVersions"
   ],
   // The nixpkgs pin in flake.lock, for the dev shell and the flake check.
-  // The digest rule below doesn't match lock file maintenance.
+  // The only update that merges on its own. Everything else here builds,
+  // checks, signs or publishes the images, so a human merges it.
   "lockFileMaintenance": {
     "automerge": true
   },
@@ -33,18 +34,12 @@
       "schedule": ["* * * * 1"]
     },
     {
-      "matchUpdateTypes": ["digest", "pin", "pinDigest", "patch"],
-      "automerge": true,
-      "platformAutomerge": true
-    },
-    {
       // apko builds the published images, and its registry gives no release
-      // timestamps, so a new digest can't be held back for a few days: a
-      // human merges it. Its own PR, so the other updates don't wait for it.
-      // After the rules above: later rules win.
+      // timestamps, so a new digest can't be held back for a few days.
+      // Its own PR, so the other updates don't wait for it.
+      // After the rule above: later rules win.
       "matchPackageNames": ["cgr.dev/chainguard/apko"],
-      "groupName": "apko",
-      "automerge": false
+      "groupName": "apko"
     }
   ]
 }
